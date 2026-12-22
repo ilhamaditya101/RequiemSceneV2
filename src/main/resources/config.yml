@@ -1,0 +1,32 @@
+crystal:
+  world: world
+  x: 0.5
+  y: 100.0
+  z: 0.5
+  material: AMETHYST_BLOCK
+  block-scale: 1.8
+  rotation-speed: 20.0
+  bob-height: 0.18
+  bob-speed: 0.8
+  name-tag: "&5&lETERNAL CRYSTAL"
+  name-tag-height: 2.2
+  name-tag-scale: 1.0
+  particle: PORTAL
+
+scene:
+  frames: []
+
+cutscene:
+  seconds-per-frame: 3.0
+  sound: BLOCK_BEACON_ACTIVATE
+  overlay:
+    # Samakan dengan FOV pemain. 70 = "Normal". FOV lebih besar membuat letterbox lebih tebal.
+    fov: 70
+    # Tebal tiap bar hitam, sebagai bagian dari tinggi layar (0.0 - 0.4).
+    letterbox-size: 0.12
+    # Pola kedip di awal cutscene.
+    intro-blink: true
+    # Kedip saat pindah ke keyframe CUT.
+    blink-on-cut: true
+    fade-duration-ticks: 30
+    fade-hold-ticks: 10
