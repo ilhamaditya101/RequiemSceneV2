@@ -18,17 +18,18 @@ import java.util.List;
  * Posisi layar dihitung dari FOV di config, karena server tidak tahu FOV pemain.
  */
 final class Overlay {
-    private static final float DISTANCE = 0.3f;
-    private static final float WIDTH = 4f;
+    private static final float DISTANCE = 0.3f;   // jarak dari mata (blok)
+    private static final float WIDTH = 4f;        // cukup untuk layar ultrawide
     private static final float HEIGHT = 4f;
-    private static final int[] FEATHER_ALPHA = {170, 80};
+    private static final int[] FEATHER_ALPHA = {204, 153, 102, 51};
+    private static final int FEATHERS = FEATHER_ALPHA.length;
 
     private final RequiemScene plugin;
-    private final float half;
-    private final float edge;
+    private final float half;                     // setengah tinggi layar pada DISTANCE
+    private final float edge;                     // tepi dalam letterbox
     private final List<TextDisplay> all = new ArrayList<>();
     private final TextDisplay top, bottom, fader;
-    private final TextDisplay[] topFeather = new TextDisplay[2], bottomFeather = new TextDisplay[2];
+    private final TextDisplay[] topFeather = new TextDisplay[FEATHERS], bottomFeather = new TextDisplay[FEATHERS];
     private double closure = -1, fade = -1;
 
     Overlay(RequiemScene plugin, Location at, double fov, double barSize) {
@@ -37,10 +38,8 @@ final class Overlay {
         edge = half * (1 - 2 * (float) Math.max(0, Math.min(.4, barSize)));
         top = panel(at);
         bottom = panel(at);
-        for (int i = 0; i < 2; i++) { topFeather[i] = panel(at); bottomFeather[i] = panel(at); }
+        for (int i = 0; i < FEATHERS; i++) { topFeather[i] = panel(at); bottomFeather[i] = panel(at); }
         fader = panel(at);
-        place(fader, -HEIGHT / 2, HEIGHT);
-        color(fader, 0);
     }
 
     private TextDisplay panel(Location at) {
@@ -49,7 +48,9 @@ final class Overlay {
             e.setBillboard(Display.Billboard.FIXED);
             e.setDefaultBackground(false);
             e.setBackgroundColor(Color.fromARGB(255, 0, 0, 0));
-            e.setSeeThrough(true);
+            // Harus ikut depth test (bukan see-through): background see-through tidak menulis depth,
+            // sehingga air, block display, dan name tag yang digambar belakangan menimpanya.
+            e.setSeeThrough(false);
             e.setBrightness(new Display.Brightness(15, 15));
             e.setPersistent(false);
             e.setVisibleByDefault(false);
@@ -69,33 +70,42 @@ final class Overlay {
         }
         if (newClosure != closure) {
             closure = newClosure;
+            // Saat tertutup penuh kedua kelopak sedikit tumpang tindih supaya tidak ada celah.
             float inner = (float) (edge * (1 - closure) - half * .03 * closure);
-            float strip = half * .05f;
+            float strip = half * .025f;
             int strength = (int) Math.round(Math.min(1, closure * 4) * 100);
-            place(top, inner, HEIGHT);
-            place(bottom, -inner - HEIGHT, HEIGHT);
-            for (int i = 0; i < 2; i++) {
-                place(topFeather[i], inner - strip * (i + 1), strip);
-                place(bottomFeather[i], -inner + strip * i, strip);
-                color(topFeather[i], FEATHER_ALPHA[i] * strength / 100);
-                color(bottomFeather[i], FEATHER_ALPHA[i] * strength / 100);
+            place(top, inner, HEIGHT, DISTANCE);
+            place(bottom, -inner - HEIGHT, HEIGHT, DISTANCE);
+            for (int i = 0; i < FEATHERS; i++) {
+                int alpha = FEATHER_ALPHA[i] * strength / 100;
+                // Panel transparan disembunyikan supaya tidak menulis depth dan menghilangkan air di belakangnya.
+                float size = alpha > 0 ? strip : 0;
+                place(topFeather[i], inner - strip * (i + 1), size, DISTANCE + .001f);
+                place(bottomFeather[i], -inner + strip * i, size, DISTANCE + .001f);
+                color(topFeather[i], alpha);
+                color(bottomFeather[i], alpha);
             }
         }
         if (newFade != fade) {
             fade = newFade;
-            color(fader, (int) Math.round(fade * 255));
+            int alpha = (int) Math.round(fade * 255);
+            // Sedikit lebih jauh dari letterbox supaya tidak z-fighting.
+            place(fader, -HEIGHT / 2, alpha > 0 ? HEIGHT : 0, DISTANCE + .01f);
+            color(fader, alpha);
         }
     }
 
     private void color(TextDisplay d, int alpha) { d.setBackgroundColor(Color.fromARGB(alpha, 0, 0, 0)); }
 
-    private void place(TextDisplay d, float bottomY, float height) {
+    /** Latar teks " " berukuran 0.125 x 0.25 blok, bagian bawahnya di titik translasi. */
+    private void place(TextDisplay d, float bottomY, float height, float depth) {
         d.setInterpolationDelay(0);
-        d.setInterpolationDuration(1);
+        // Panel yang baru muncul tidak boleh "tumbuh" dari ukuran nol.
+        d.setInterpolationDuration(d == fader ? 0 : 1);
         d.setTransformation(new Transformation(
-                new Vector3f(0.1f * WIDTH, bottomY, DISTANCE),
-                new Quaternionf().rotationY((float) Math.PI),
-                new Vector3f(WIDTH / 0.125f, height / 0.25f, 1f),
+                new Vector3f(height > 0 ? 0.1f * WIDTH : 0, bottomY, depth),
+                new Quaternionf().rotationY((float) Math.PI),   // muka teks menghadap kamera
+                new Vector3f(height > 0 ? WIDTH / 0.125f : 0, height / 0.25f, 1f),
                 new Quaternionf()));
     }
 }
