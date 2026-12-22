@@ -22,12 +22,18 @@ public final class Timeline {
         Timeline t = new Timeline();
         t.camera = shots.get(0).get(0).point();
         if (s.introBlink()) t.intro();
+
         for (int n = 0; n < shots.size(); n++) {
             List<Key> shot = shots.get(n);
             if (n > 0) {
                 if (s.blinkOnCut()) {
-                    t.ramp(1, 4); t.jumpTo(shot.get(0).point()); t.hold(8); t.ramp(0, 2);
-                } else t.jumpTo(shot.get(0).point());
+                    t.ramp(1, 4);
+                    t.jumpTo(shot.get(0).point());
+                    t.hold(8);
+                    t.ramp(0, 2);
+                } else {
+                    t.jumpTo(shot.get(0).point());
+                }
             }
             t.add(0, shot.get(0).text());
             if (shot.size() == 1) t.hold(s.ticksPerSegment());
@@ -52,6 +58,7 @@ public final class Timeline {
         return out;
     }
 
+    /** Keyframe CUT memulai shot baru, jadi kurva tidak pernah tertarik ke titik CUT. */
     static List<List<Key>> shots(List<Key> keys) {
         List<List<Key>> shots = new ArrayList<>();
         for (Key key : keys) {
@@ -61,12 +68,19 @@ public final class Timeline {
         return shots;
     }
 
+    /** Pola kedip mengikuti video referensi: setengah, setengah, lalu tutup penuh. */
     private void intro() {
         closure = 1;
-        hold(10); ramp(0, 2); hold(12);
-        ramp(.87, 1); ramp(0, 2); hold(11);
-        ramp(.55, 1); hold(2); ramp(0, 1); hold(8);
-        ramp(1, 4); hold(8); ramp(0, 2);
+        hold(10);       // layar gelap selagi chunk dimuat
+        ramp(0, 2);
+        hold(12);
+        ramp(.87, 1); ramp(0, 2);
+        hold(11);
+        ramp(.55, 1); hold(2); ramp(0, 1);
+        hold(8);
+        ramp(1, 4);
+        hold(8);
+        ramp(0, 2);
     }
 
     private void add(double fade, String caption) {
@@ -77,8 +91,12 @@ public final class Timeline {
     private void hold(int ticks) { for (int i = 0; i < ticks; i++) add(0, null); }
     private void ramp(double target, int ticks) {
         double from = closure;
-        for (int i = 1; i <= ticks; i++) { closure = from + (target - from) * i / ticks; add(0, null); }
+        for (int i = 1; i <= ticks; i++) {
+            closure = from + (target - from) * i / ticks;
+            add(0, null);
+        }
     }
+
     private static Point interpolate(List<Key> shot, int i, double t) {
         Point a = shot.get(i).point(), b = shot.get(i + 1).point();
         Point before = i > 0 ? shot.get(i - 1).point() : a;
