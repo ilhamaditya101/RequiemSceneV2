@@ -9,7 +9,7 @@ Replay-style editable cinematic camera for Paper 1.21.11 / Java 21.
 ## Build
 `mvn clean package`
 
-The plugin JAR is generated in `target/RequiemScene-1.1.0.jar`.
+The plugin JAR is generated in `target/RequiemScene-1.1.1.jar`.
 
 ## Install
 1. Put RequiemScene in the server's `plugins` folder.
