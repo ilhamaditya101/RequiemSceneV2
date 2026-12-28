@@ -13,7 +13,9 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.*;
 
 public final class SceneFrameManager implements Listener {
-    public record Frame(String world, double x, double y, double z, float yaw, float pitch, boolean cut, String text) {
+    /** typing: false = teks mode n (fade), true = mode t (diketik). */
+    public record Frame(String world, double x, double y, double z, float yaw, float pitch, boolean cut, String text,
+                        boolean typing) {
         public Location location() {
             World w = Bukkit.getWorld(world);
             return w == null ? null : new Location(w, x, y, z, yaw, pitch);
@@ -40,7 +42,8 @@ public final class SceneFrameManager implements Listener {
             frames.add(new Frame(String.valueOf(w), number(map.get("x")), number(map.get("y")),
                     number(map.get("z")), (float)number(map.get("yaw")), (float)number(map.get("pitch")),
                     c != null && Boolean.parseBoolean(String.valueOf(c)),
-                    map.get("text") == null ? "" : String.valueOf(map.get("text"))));
+                    map.get("text") == null ? "" : String.valueOf(map.get("text")),
+                    Boolean.TRUE.equals(CaptionText.mode(String.valueOf(map.get("mode"))))));
         }
     }
     private double number(Object value) { return value instanceof Number n ? n.doubleValue() : 0.0; }
@@ -50,6 +53,7 @@ public final class SceneFrameManager implements Listener {
             Map<String,Object> m = new LinkedHashMap<>();
             m.put("world", f.world()); m.put("x", f.x()); m.put("y", f.y()); m.put("z", f.z());
             m.put("yaw", f.yaw()); m.put("pitch", f.pitch()); m.put("cut", f.cut()); m.put("text", f.text());
+            m.put("mode", f.typing() ? "t" : "n");
             serialized.add(m);
         }
         plugin.getConfig().set("scene.frames", serialized);
@@ -59,7 +63,7 @@ public final class SceneFrameManager implements Listener {
         if (l.getWorld() == null) throw new IllegalArgumentException("World tidak valid.");
         if (!frames.isEmpty() && !frames.get(0).world().equals(l.getWorld().getName()))
             throw new IllegalArgumentException("Semua keyframe harus berada di world yang sama.");
-        frames.add(new Frame(l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch(), cut, ""));
+        frames.add(new Frame(l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch(), cut, "", false));
         save(); return frames.size();
     }
     public boolean remove(int n) {
@@ -67,10 +71,10 @@ public final class SceneFrameManager implements Listener {
         frames.remove(n - 1); save(); return true;
     }
     public boolean reset() { if (frames.isEmpty()) return false; frames.clear(); save(); return true; }
-    public boolean setText(int n, String text) {
+    public boolean setText(int n, String text, boolean typing) {
         if (n < 1 || n > frames.size()) return false;
         Frame f = frames.get(n - 1);
-        frames.set(n - 1, new Frame(f.world(), f.x(), f.y(), f.z(), f.yaw(), f.pitch(), f.cut(), text));
+        frames.set(n - 1, new Frame(f.world(), f.x(), f.y(), f.z(), f.yaw(), f.pitch(), f.cut(), text, typing));
         save(); return true;
     }
     public ItemStack createTool(boolean cut) {

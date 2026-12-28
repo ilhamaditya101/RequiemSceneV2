@@ -30,12 +30,16 @@ public final class CrystalManager {
         remove();
         Location loc = location();
         if (loc == null) throw new IllegalStateException("Configured crystal world is not loaded.");
+
         Material material = Material.matchMaterial(plugin.getConfig().getString("crystal.material", "AMETHYST_BLOCK"));
         if (material == null || !material.isBlock() || material.isAir()) material = Material.AMETHYST_BLOCK;
         final Material blockMaterial = material;
+
         spawnEntities(loc, blockMaterial);
+
         long start = System.currentTimeMillis();
         animation = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            // Entity tidak persistent: buat ulang setelah chunk dimuat kembali.
             if (display == null || !display.isValid()) {
                 if (loc.getWorld().isChunkLoaded(loc.getBlockX() >> 4, loc.getBlockZ() >> 4)) {
                     removeEntities();
@@ -50,11 +54,15 @@ public final class CrystalManager {
             float scale = (float) plugin.getConfig().getDouble("crystal.block-scale", 1.8);
             float degreesPerSecond = (float) plugin.getConfig().getDouble("crystal.rotation-speed", 20.0);
             float angle = (float) Math.toRadians(elapsed * degreesPerSecond);
+
+            // Keep the enlarged block rotating around its geometric center.
             Quaternionf rotation = new Quaternionf().rotateY(angle);
             Vector3f centerOffset = new Vector3f(0.5f * scale, 0.5f * scale, 0.5f * scale);
             rotation.transform(centerOffset);
             Vector3f translation = new Vector3f(0.5f, 0.5f, 0.5f).sub(centerOffset);
-            display.setTransformation(new Transformation(translation, rotation, new Vector3f(scale, scale, scale), new Quaternionf()));
+            display.setTransformation(new Transformation(translation, rotation,
+                    new Vector3f(scale, scale, scale), new Quaternionf()));
+
             double tagHeight = plugin.getConfig().getDouble("crystal.name-tag-height", 2.2);
             if (nameTag != null && nameTag.isValid()) nameTag.teleport(loc.clone().add(0.5, tagHeight + bob, 0.5));
             String particleName = plugin.getConfig().getString("crystal.particle", "PORTAL");
@@ -75,6 +83,7 @@ public final class CrystalManager {
             e.setTeleportDuration(1);
             e.setInterpolationDuration(1);
         });
+
         String tag = plugin.getConfig().getString("crystal.name-tag", "&5&lETERNAL CRYSTAL");
         double tagHeight = plugin.getConfig().getDouble("crystal.name-tag-height", 2.2);
         float tagScale = (float) plugin.getConfig().getDouble("crystal.name-tag-scale", 1.0);

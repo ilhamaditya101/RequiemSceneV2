@@ -15,6 +15,7 @@ public final class RequiemScene extends JavaPlugin {
         crystalManager = new CrystalManager(this);
         frameManager = new SceneFrameManager(this);
         cinematicManager = new CinematicManager(this);
+        new PackSender(this);
         getCommand("rc").setExecutor(new EternalCrystalCommand(this));
         getLogger().info("RequiemScene enabled. Use /rc to manage the camera scene.");
     }
