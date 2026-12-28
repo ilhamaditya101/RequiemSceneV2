@@ -1,11 +1,11 @@
 name: RequiemScene
-version: 1.1.1
+version: 1.3.0
 main: dev.ilhamaditya.requiemscene.RequiemScene
 api-version: '1.21'
 commands:
   rc:
     description: RequiemScene cinematic and camera editor
-    usage: /rc <set|spawn [material]|remove|reset|frame|item|frames|preview|stop|reload>
+    usage: /rc <set|spawn [material]|remove|reset|k|frame|item|frames|preview|overlay|stop|reload>
 permissions:
   requiemscene.admin:
     default: op

@@ -14,19 +14,40 @@ crystal:
   particle: PORTAL
 
 scene:
+  # Teks tiap keyframe bisa diisi lewat /rc k <angka> <teks> <n|t> atau langsung di sini (lalu /rc reload):
+  #   - world: world
+  #     ...
+  #     text: "Rover|Halo, selamat datang."   # selalu pakai tanda kutip
+  #     mode: t                              # n = fade in/out, t = diketik
   frames: []
 
 cutscene:
   seconds-per-frame: 3.0
   sound: BLOCK_BEACON_ACTIVATE
+  # Lama teks keyframe tampil setelah muncul penuh (detik). 0 = tetap tampil sampai teks berikutnya.
+  caption-seconds: 3.0
+  caption-size: medium        # small, medium, large
+  caption-position: bottom    # bottom = di bar bawah, above = di atas bar bawah, top = di bar atas
+  caption-fade-ticks: 10      # lama fade in / fade out teks (20 tick = 1 detik)
+  typing-speed: 30            # mode t: huruf per detik
   overlay:
-    # Samakan dengan FOV pemain. 70 = "Normal". FOV lebih besar membuat letterbox lebih tebal.
-    fov: 70
     # Tebal tiap bar hitam, sebagai bagian dari tinggi layar (0.0 - 0.4).
+    # Sama di semua pemain, tidak terpengaruh FOV, GUI scale, atau resolusi.
     letterbox-size: 0.12
     # Pola kedip di awal cutscene.
     intro-blink: true
+    # true = kedip awal terjadi di tempat pemain yang menjalankan /rc start, lalu pindah saat mata tertutup.
+    blink-at-player: true
     # Kedip saat pindah ke keyframe CUT.
     blink-on-cut: true
     fade-duration-ticks: 30
     fade-hold-ticks: 10
+
+resource-pack:
+  # Link unduh langsung ke RequiemScene-ResourcePack.zip.
+  # Kosongkan kalau pack dipasang lewat server.properties.
+  url: ""
+  # SHA-1 file zip itu (40 karakter). Boleh kosong, tapi pemain akan mengunduh ulang tiap join.
+  sha1: ""
+  # true = pemain yang menolak pack dikeluarkan dari server.
+  required: true
