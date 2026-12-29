@@ -10,7 +10,7 @@ Replay-style editable cinematic camera for Paper 1.21.11 / Java 21.
 ## Build
 `mvn clean package`
 
-The plugin JAR is generated in `target/RequiemScene-1.3.0.jar`.
+The plugin JAR is generated in `target/RequiemScene-1.4.0.jar`.
 
 ## Install
 1. Put RequiemScene in the server's `plugins` folder.
@@ -31,8 +31,10 @@ Test it first with `/rc overlay`: it plays the blink, letterbox, sample subtitle
 ## Camera editing
 The camera path is saved automatically in `plugins/RequiemScene/config.yml` under `scene.frames`.
 
-- `/rc item scene` — gives a special Stick. Hold it and click to save a smooth camera keyframe at your exact eye position and viewing direction.
-- `/rc item change` — gives a special Blaze Rod. Hold it and click to save a CUT keyframe. During playback, the camera instantly jumps to this point and direction instead of moving smoothly.
+- `/rc wand` — gives all wands: Stick (smooth keyframe), Blaze Rod (CUT keyframe: the camera jumps instantly) and Breeze Rod (Camera Aim).
+- `/rc show <on|off>` — shows armor stands for keyframes and camera points, plus a particle arrow for each keyframe's view direction (green = smooth, orange = CUT, pink = linked to a point). Per player. Hidden during cutscenes, and an armor stand is hidden while it is right in front of your eyes.
+- `/rc point add` — adds a camera point at your eye position (no limit). Also `/rc point list`, `/rc point move <number>`, `/rc point remove <number|all>`.
+- Camera Aim wand: right-click a keyframe armor stand, then left-click a camera point armor stand. The keyframe now faces that point. Sneak + right-click a keyframe unlinks it. Aiming from a distance (up to 48 blocks) works too. If two consecutive smooth keyframes share a point, the camera stays locked on it while moving.
 - `/rc frames` — lists saved keyframes and their type.
 - `/rc remove frame <number>` — removes a keyframe. The remaining frames are automatically renumbered.
 - `/rc k <number> <text> <n|t>` — sets the subtitle of a keyframe (see below).
@@ -42,14 +44,18 @@ The camera path is saved automatically in `plugins/RequiemScene/config.yml` unde
 - `/rc reload` — reloads configuration and saved keyframes.
 
 ### Suggested workflow
-1. Fly or move to the first camera position and aim where the camera should look.
-2. Use `/rc item scene`, then click once to save frame 1.
-3. Move to the next position and click again to save the next smooth frame.
-4. If you want a hard camera cut, move to the new camera position and aim it, then click with the Blaze Rod from `/rc item change`.
-5. Continue adding as many frames as needed, then use `/rc frames` to inspect the sequence.
-6. Play it with `/rc preview`.
+1. `/rc wand`, then `/rc show on`.
+2. Fly to each camera position and click with the Stick (or Blaze Rod for a cut).
+3. Fly to what the camera should look at and run `/rc point add`.
+4. With the Breeze Rod, right-click a keyframe, then left-click the point.
+5. Play it with `/rc preview`.
 
-The Stick and Blaze Rod store the player's precise eye location, yaw and pitch. Camera direction is interpolated smoothly between normal keyframes, including pitch changes such as looking down or up. CUT keyframes teleport instantly. The number of keyframes is not fixed. The time between frames is controlled by `cutscene.seconds-per-frame` (default 3 seconds).
+Keyframes store your eye location, yaw and pitch. The time between frames is `cutscene.seconds-per-frame` (default 3 seconds).
+
+## Eternal Crystal
+- `/rc spawn <block>` or `/rc spawn <item>`, `/rc spawn item <material>` (block shown as an item), `/rc spawn hand` (the held item, including custom models).
+- `crystal.lightning` in `config.yml`: visual-only lightning around the crystal location during cutscenes, with start delay, interval, radius and on/off.
+- `crystal.particles` in `config.yml`: a list of particle effects with shape `random`, `ring`, `spiral` or `sphere`.
 
 ## Keyframe subtitles (teks di letterbox)
 Each keyframe can show a subtitle on the letterbox, in the style of Wuthering Waves cutscenes.
