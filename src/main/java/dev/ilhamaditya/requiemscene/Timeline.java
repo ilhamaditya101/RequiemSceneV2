@@ -6,8 +6,14 @@ import java.util.List;
 /** Seluruh cutscene dihitung di awal: satu Step per tick. Tidak bergantung ke Bukkit. */
 public final class Timeline {
     public record Point(double x, double y, double z, float yaw, float pitch) {}
-    /** typing false = mode n (fade in/out), true = mode t (diketik). */
-    record Key(Point point, boolean cut, CaptionText text, boolean typing) {}
+    /** Posisi camera point yang harus dilihat kamera. */
+    record Target(double x, double y, double z) {}
+    /** typing false = mode n (fade in/out), true = mode t (diketik). aim null = arah bebas. */
+    record Key(Point point, boolean cut, CaptionText text, boolean typing, Target aim) {
+        Key(Point point, boolean cut, CaptionText text, boolean typing) {
+            this(point, cut, text, typing, null);
+        }
+    }
     /** Teks yang sedang tampil: jumlah huruf dialog yang terlihat dan alpha 0..1. */
     record Shown(CaptionText text, int visible, double alpha) {}
     /** closure: 0 = letterbox, 1 = mata tertutup. fade: 0 = bening, 1 = hitam. */
@@ -201,9 +207,23 @@ public final class Timeline {
         double eased = t * t * (3 - 2 * t);
         float yaw = (float) (a.yaw() + (((b.yaw() - a.yaw()) % 360 + 540) % 360 - 180) * eased);
         float pitch = (float) (a.pitch() + (b.pitch() - a.pitch()) * eased);
-        return new Point(catmull(before.x(), a.x(), b.x(), after.x(), t),
+        Point at = new Point(catmull(before.x(), a.x(), b.x(), after.x(), t),
                 catmull(before.y(), a.y(), b.y(), after.y(), t),
                 catmull(before.z(), a.z(), b.z(), after.z(), t), yaw, pitch);
+        // Dua keyframe dengan point yang sama: kamera terus mengunci point itu selama bergerak.
+        Target aim = shot.get(i).aim();
+        return aim != null && aim.equals(shot.get(i + 1).aim()) ? lookAt(at, aim) : at;
+    }
+
+    /** Posisi yang sama dengan arah menghadap target. */
+    static Point lookAt(Point from, Target to) {
+        double dx = to.x() - from.x(), dy = to.y() - from.y(), dz = to.z() - from.z();
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        if (flat < 1.0e-4 && Math.abs(dy) < 1.0e-4) return from;
+        // Tepat di atas/bawah target, yaw tidak terdefinisi: pakai yaw yang ada.
+        float yaw = flat < 1.0e-4 ? from.yaw() : (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, flat));
+        return new Point(from.x(), from.y(), from.z(), yaw, pitch);
     }
     private static double catmull(double p0, double p1, double p2, double p3, double t) {
         double t2 = t * t, t3 = t2 * t;

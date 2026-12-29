@@ -26,6 +26,7 @@ public final class CinematicManager implements Listener {
     private BukkitTask task;
     private ItemDisplay camera;
     private Overlay overlay;
+    private LightningShow lightning;
     private World world;
     private List<Timeline.Step> timeline = List.of();
     private int index, age, sinceJump;
@@ -58,8 +59,10 @@ public final class CinematicManager implements Listener {
             if (l == null) throw new IllegalStateException("World keyframe tidak ditemukan: " + f.world());
             if (!f.world().equals(frames.get(0).world()))
                 throw new IllegalStateException("Semua keyframe harus berada di world yang sama.");
+            var aim = plugin.frames().point(f.aim());
             keys.add(new Timeline.Key(new Timeline.Point(f.x(), f.y(), f.z(), f.yaw(), f.pitch()), f.cut(),
-                    CaptionText.parse(f.text()), f.typing()));
+                    CaptionText.parse(f.text()), f.typing(),
+                    aim == null ? null : new Timeline.Target(aim.x(), aim.y(), aim.z())));
         }
         var config = plugin.getConfig();
         int ticksPerSegment = Math.max(1, (int) Math.round(Math.max(.05,
@@ -77,7 +80,9 @@ public final class CinematicManager implements Listener {
                 fadeTicks(), holdTicks(), captionTiming()), opening);
 
         endPreviews();
+        plugin.editor().despawn();   // armor stand editor tidak boleh ikut terekam
         world = target;
+        lightning = new LightningShow(plugin, target);
         Location first = location(timeline.get(0).camera());
         camera = world.spawn(first, ItemDisplay.class, e -> {
             e.setPersistent(false);
@@ -115,6 +120,7 @@ public final class CinematicManager implements Listener {
         camera.setTeleportDuration(smoothing);
         camera.teleport(at);
         Title screen = overlay.next(step);
+        if (!stopping) lightning.tick(age);
 
         age++;
         sinceJump = step.jump() ? 0 : sinceJump + 1;
