@@ -3,15 +3,57 @@ crystal:
   x: 0.5
   y: 100.0
   z: 0.5
+  # BLOCK = tampil sebagai block, ITEM = tampil sebagai item.
+  # Lebih gampang diatur lewat /rc spawn <block|item>, /rc spawn item <material>, atau /rc spawn hand.
+  # /rc spawn hand menyimpan item lengkap di crystal.item (dipakai duluan sebelum material).
+  type: BLOCK
   material: AMETHYST_BLOCK
   block-scale: 1.8
+  item-scale: 1.8
   rotation-speed: 20.0
   bob-height: 0.18
   bob-speed: 0.8
   name-tag: "&5&lETERNAL CRYSTAL"
   name-tag-height: 2.2
   name-tag-scale: 1.0
-  particle: PORTAL
+  # Petir di sekitar crystal selama cutscene. Hanya visual: tanpa damage dan tanpa api.
+  lightning:
+    enabled: true
+    start-delay-seconds: 4.0     # jeda dari awal cutscene ke petir pertama
+    interval-seconds: 2.0        # jeda antar petir
+    random-delay-seconds: 1.0    # tambahan jeda acak 0 sampai angka ini
+    bolts: 1                     # jumlah petir sekali sambar (maks 10)
+    min-radius: 3.0              # jarak terdekat dari crystal (block)
+    max-radius: 8.0              # jarak terjauh
+  # Particle di sekitar crystal. Bisa lebih dari satu efek.
+  #   type  : PORTAL, END_ROD, ENCHANT, SOUL_FIRE_FLAME, ELECTRIC_SPARK, REVERSE_PORTAL, DUST, dll
+  #   shape : random, ring, spiral, sphere
+  #   color : "#RRGGBB" (untuk DUST), size : ukuran DUST
+  #   interval-ticks : muncul tiap berapa tick (20 tick = 1 detik), y-offset : geser naik/turun
+  particles:
+    enabled: true
+    effects:
+      - type: PORTAL
+        shape: random
+        count: 5
+        radius: 0.35
+        height: 0.45
+        speed: 0.02
+      - type: DUST
+        shape: ring
+        count: 12
+        radius: 1.8
+        speed: 0.0
+        interval-ticks: 2
+        color: "#B05CFF"
+        size: 1.2
+      - type: END_ROD
+        shape: spiral
+        count: 4
+        radius: 1.4
+        height: 1.2
+        speed: 0.0
+        interval-ticks: 3
 
 scene:
   # Teks tiap keyframe bisa diisi lewat /rc k <angka> <teks> <n|t> atau langsung di sini (lalu /rc reload):
@@ -20,6 +62,8 @@ scene:
   #     text: "Rover|Halo, selamat datang."   # selalu pakai tanda kutip
   #     mode: t                              # n = fade in/out, t = diketik
   frames: []
+  # Camera point (/rc point add). Keyframe yang terhubung punya "aim: <id point>".
+  points: []
 
 cutscene:
   seconds-per-frame: 3.0

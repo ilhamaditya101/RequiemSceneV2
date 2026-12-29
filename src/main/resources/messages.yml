@@ -1,6 +1,5 @@
 prefix: "&5&lRequiemScene &8» "
 no-permission: "&cKamu tidak punya izin."
-usage: "&cGunakan: /rc <set|spawn [material]|remove frame <angka>|reset|k <angka> <teks> <n/t>|item <scene|change>|frames|preview|overlay|stop|stop me|reload>"
 reloaded: "&aKonfigurasi dan keyframe berhasil dimuat ulang."
 crystal-set: "&aLokasi Eternal Crystal disimpan."
 crystal-spawned: "&aVisual block berhasil dibuat."
@@ -9,3 +8,12 @@ missing-items: "&cItem persyaratan belum lengkap."
 already-running: "&cCinematic sedang berjalan."
 event-started: "&dEternal Crystal cutscene dimulai."
 event-stopped: "&eCutscene dihentikan."
+help: |-
+  &d&lRequiemScene &7command:
+  &f/rc wand &7- ambil semua wand
+  &f/rc show <on|off> &7- tampilkan keyframe & arah kamera
+  &f/rc point <add|list|move|remove> &7- camera point
+  &f/rc frames &8| &f/rc remove frame <angka> &8| &f/rc reset
+  &f/rc k <angka> <teks> <n|t> &7- subtitle keyframe
+  &f/rc set &8| &f/rc spawn [block|item|hand] &8| &f/rc remove
+  &f/rc preview &8| &f/rc overlay &8| &f/rc stop [me] &8| &f/rc reload
